@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { DateFormat, FormSchema, ValidateOptions } from '@msfa/shared';
-import { download, parseCsv, templateCsv, type Sheet } from '../lib/csv.ts';
+import { ACCEPT, download, parseFile, templateCsv, selectSheet, type Sheet } from '../lib/csv.ts';
 
 export default function DataStep(props: {
   form: FormSchema;
@@ -17,7 +17,7 @@ export default function DataStep(props: {
     if (!file) return;
     setError('');
     try {
-      props.onSheet(await parseCsv(file));
+      props.onSheet(await parseFile(file));
     } catch (e) {
       setError((e as Error).message);
     }
@@ -27,7 +27,7 @@ export default function DataStep(props: {
     <section className="card">
       <h2>Your responses</h2>
       <p className="muted">
-        One row per response, one column per question. Saving from Excel or Google Sheets as CSV works.{' '}
+        One row per response, one column per question, with the question names in the first row. CSV or Excel (.xlsx).{' '}
         <button className="link" onClick={() => download(`${props.form.title} template.csv`, templateCsv(props.form))}>
           Download a template
         </button>{' '}
@@ -35,10 +35,21 @@ export default function DataStep(props: {
       </p>
 
       <label className="drop" onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files[0]); }}>
-        <input type="file" accept=".csv,.tsv,.txt,text/csv" onChange={(e) => onFile(e.target.files?.[0])} />
-        {sheet ? <><strong>{sheet.fileName}</strong>: {sheet.rows.length} rows, {sheet.columns.length} columns. Drop another to replace.</> : 'Drop a CSV here or click to choose'}
+        <input type="file" accept={ACCEPT} onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+        {sheet ? <><strong>{sheet.fileName}</strong>: {sheet.rows.length} rows, {sheet.columns.length} columns. Drop another to replace.</> : 'Drop a CSV or Excel file here, or click to choose'}
       </label>
       {error && <p className="error">{error}</p>}
+
+      {sheet?.workbook && sheet.workbook.sheets.length > 1 && (
+        <label className="sheetpick">
+          Sheet
+          <select value={sheet.workbook.active} onChange={(e) => props.onSheet(selectSheet(sheet, e.target.value))}>
+            {sheet.workbook.sheets.map((s) => (
+              <option key={s.name} value={s.name}>{s.name} ({s.rows.length} rows)</option>
+            ))}
+          </select>
+        </label>
+      )}
 
       <div className="grid2">
         <label>
@@ -47,12 +58,13 @@ export default function DataStep(props: {
           <span className="small muted">"English;Twi" ticks both.</span>
         </label>
         <label>
-          Dates in my file look like
+          Text dates in my file look like
           <select value={vopts.csvDateFormat} onChange={(e) => props.onVopts({ ...vopts, csvDateFormat: e.target.value as DateFormat })}>
             <option value="D/M/YYYY">31/12/2024 (day first)</option>
             <option value="M/D/YYYY">12/31/2024 (month first)</option>
             <option value="YYYY-MM-DD">2024-12-31</option>
           </select>
+          <span className="small muted">Cells formatted as dates in Excel are read correctly either way.</span>
         </label>
       </div>
 

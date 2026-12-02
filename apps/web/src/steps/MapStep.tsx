@@ -61,7 +61,7 @@ export default function MapStep(props: {
             <tbody>
               {[...errors, ...warnings].slice(0, 200).map((i, k) => (
                 <tr key={k} className={i.level}>
-                  <td>{i.row + 2}</td>
+                  <td>{sheet.rowNumbers[i.row]}</td>
                   <td>{titleOf(i.questionId)}</td>
                   <td>{i.message}</td>
                 </tr>
@@ -71,7 +71,7 @@ export default function MapStep(props: {
           {checked.issues.length > 200 && <p className="small muted">…and {checked.issues.length - 200} more</p>}
         </div>
       )}
-      <p className="small muted">Row numbers match your spreadsheet (row 1 is the header). Rows with errors are left out when you run.</p>
+      <p className="small muted">Row numbers match your spreadsheet. Rows with errors are left out when you run.</p>
       <div className="actions"><button className="primary" disabled={!good} onClick={props.onNext}>Next: run</button></div>
     </section>
   );

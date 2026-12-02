@@ -16,7 +16,7 @@ export default function RunStep(props: {
   const { form, settings } = props;
   const checked = useMemo(() => checkAll(form, props.sheet, props.mapping, props.vopts), [form, props.sheet, props.mapping, props.vopts]);
   const rows = checked.answers.filter((_, i) => !checked.badRows.has(i));
-  const sheetRows = checked.answers.map((_, i) => i).filter((i) => !checked.badRows.has(i)).map((i) => i + 2);
+  const sheetRows = props.sheet.rowNumbers.filter((_, i) => !checked.badRows.has(i));
   const [preview, setPreview] = useState<{ screenshots: string[]; error?: string } | null>(null);
   const [busy, setBusy] = useState<'' | 'preview' | 'start'>('');
   const [error, setError] = useState('');

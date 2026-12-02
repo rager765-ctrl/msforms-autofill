@@ -25,14 +25,17 @@
    `formapi/.../runtimeForms` JSON request, which lists every question in every section with its
    type, options and required flag. If that can't be parsed, it falls back to scraping the visible
    page (first section only). Raw data is written to `data/debug/`.
-2. **Validate** (in the browser, `packages/shared/validate.ts`). Each CSV row becomes an
+2. **Read the file** (in the browser). CSV (Papa Parse) and `.xlsx` (read-excel-file, loaded on
+   demand) are both turned into a grid and then into header + rows by `apps/web/src/lib/table.ts`,
+   which also keeps each row's spreadsheet row number. Excel date cells become ISO dates.
+3. **Validate** (in the browser, `packages/shared/validate.ts`). Each row becomes an
    `Answers` object keyed by question id, with options matched to their exact spelling,
    dates converted to ISO, and every problem reported as an error or warning.
-3. **Fill** (`msforms/fill.ts`). For each response: open the form, click *Start* if there's a cover
+4. **Fill** (`msforms/fill.ts`). For each response: open the form, click *Start* if there's a cover
    page, then for each section match the questions on screen to the schema by normalised title,
    fill them (by ARIA role where possible), and press *Next*. Validation messages shown by the form
    fail the row. After *Submit*, wait for the thank-you page.
-4. **Jobs** (`jobs.ts`). Rows run one at a time with a delay and retries. The job is saved to
+5. **Jobs** (`jobs.ts`). Rows run one at a time with a delay and retries. The job is saved to
    `data/jobs/<id>.json` after every change, so a restart pauses it instead of losing it.
    Failures keep a full-page screenshot.
 
@@ -50,6 +53,5 @@
 ## Roadmap
 
 - Likert grid, ranking and NPS questions
-- Excel (.xlsx) upload
 - Section-aware DOM fallback for forms whose runtime JSON can't be read
 - Save and reuse column mappings per form
