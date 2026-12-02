@@ -89,8 +89,8 @@ const SCRAPE_SCRIPT = `function (S) {
         options = radios.map(labelOf);
         kind = options.every(function (o) { return /^\\d+(\\s|$)/.test(o); }) ? 'rating' : 'choice';
       }
-      else if (item.querySelector(S.dropdownTrigger)) kind = 'dropdown';
       else if (item.querySelector(S.dateInput)) kind = 'date';
+      else if (item.querySelector(S.dropdownTrigger)) kind = 'dropdown';
       else if (item.querySelector('textarea')) kind = 'longText';
       else if (item.querySelector('input[type="number"]')) kind = 'number';
       else if (!item.querySelector('input')) kind = 'unsupported';

@@ -12,8 +12,9 @@ export const SEL = {
   questionTitle: '[data-automation-id="questionTitle"]',
   requiredMarker: '[data-automation-id="requiredStar"], [aria-label="Required"], .office-form-question-required',
   textInput: 'input[data-automation-id="textInput"], textarea[data-automation-id="textInput"], input[type="text"], input[type="number"], input:not([type]), textarea',
-  dateInput: 'input[aria-label*="ate" i], input[placeholder*="date" i], input[data-automation-id="dateInput"]',
-  dropdownTrigger: '[aria-haspopup="listbox"], [role="combobox"]',
+  dateInput: '[data-automation-id="dateContainer"] input, input[aria-label*="date picker" i], input[placeholder*="date" i], input[data-automation-id="dateInput"]',
+  // The date box is also role="combobox" (it pops up a calendar dialog), so exclude it here.
+  dropdownTrigger: '[aria-haspopup="listbox"], [role="combobox"]:not([aria-haspopup="dialog"]):not([data-automation-id="dateContainer"] *)',
   dropdownOption: '[role="option"]',
   otherTextInput: 'input[aria-label*="Other" i], [data-automation-id="otherInput"] input, input[data-automation-id="otherInput"]',
   validationError: '[data-automation-id="validationError"], [role="alert"]',

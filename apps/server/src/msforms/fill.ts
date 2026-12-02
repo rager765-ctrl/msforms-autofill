@@ -52,7 +52,9 @@ async function pickWithOther(item: Locator, q: Question, role: 'radio' | 'checkb
 
 async function fillQuestion(page: Page, item: Locator, q: Question, value: string | string[], settings: JobSettings) {
   const v = Array.isArray(value) ? value : [value];
-  switch (q.type) {
+  // A date box looks like a combobox, so older inspections may have called it a dropdown.
+  const type = q.type === 'dropdown' && (await item.locator(SEL.dateInput).count()) ? 'date' : q.type;
+  switch (type) {
     case 'text':
     case 'longText':
     case 'number':
@@ -62,6 +64,8 @@ async function fillQuestion(page: Page, item: Locator, q: Question, value: strin
       const input = item.locator(`${SEL.dateInput}, input`).first();
       await input.fill(formatDate(v[0], settings.formDateFormat));
       await input.press('Tab');
+      // Close the calendar popup if it's still open so it doesn't cover the next question.
+      if ((await input.getAttribute('aria-expanded')) === 'true') await page.keyboard.press('Escape');
       break;
     }
     case 'choice':
