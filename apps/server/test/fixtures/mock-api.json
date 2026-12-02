@@ -1,0 +1,20 @@
+{
+  "form": {
+    "id": "mock",
+    "title": "Mock Student Survey",
+    "questions": [
+      { "id": "rName", "order": 1, "title": "Full name", "type": "Question.TextField", "required": true, "questionInfo": "{\"Multiline\":false}" },
+      { "id": "rColor", "order": 2, "title": "Favourite colour", "type": "Question.Choice", "required": false,
+        "questionInfo": "{\"Choices\":[{\"Description\":\"Red\"},{\"Description\":\"Blue\"}],\"ChoiceType\":1}" },
+      { "id": "rLangs", "order": 3, "title": "Languages spoken", "type": "Question.Choice", "required": false,
+        "questionInfo": "{\"Choices\":[{\"Description\":\"English\"},{\"Description\":\"Twi\"}],\"ChoiceType\":2,\"AllowOtherAnswer\":true}" },
+      { "id": "rSec", "order": 4, "title": "Section 2", "type": "Question.SectionHeader" },
+      { "id": "rDob", "order": 5, "title": "Date of birth", "type": "Question.DateTime", "required": false },
+      { "id": "rRate", "order": 6, "title": "Rate the course", "type": "Question.Rating", "required": false, "questionInfo": "{\"Length\":5}" },
+      { "id": "rLevel", "order": 7, "title": "Level", "type": "Question.Choice", "required": false,
+        "questionInfo": "{\"Choices\":[{\"Description\":\"100\"},{\"Description\":\"200\"},{\"Description\":\"300\"}],\"ChoiceType\":3}" },
+      { "id": "rComments", "order": 8, "title": "Comments", "type": "Question.TextField", "required": false, "questionInfo": "{\"Multiline\":true}" },
+      { "id": "rFile", "order": 9, "title": "Upload ID", "type": "Question.FileUpload", "required": false }
+    ]
+  }
+}

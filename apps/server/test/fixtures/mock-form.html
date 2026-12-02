@@ -1,0 +1,117 @@
+<!doctype html>
+<!--
+  A small stand-in for a Microsoft Forms response page, using the same data-automation-id
+  attributes. Two sections, every supported question type, required-field validation,
+  and an "Other" option. Submissions are POSTed to /submit so tests can check them.
+-->
+<html>
+<head>
+<meta charset="utf-8" />
+<title>Mock Form</title>
+<style>
+  body { font-family: sans-serif; max-width: 640px; margin: 2rem auto; }
+  [data-automation-id="questionItem"] { border: 1px solid #ccc; padding: 1rem; margin: 1rem 0; }
+  .hidden { display: none; }
+  [role="radio"] { display: inline-block; padding: 4px 8px; border: 1px solid #999; cursor: pointer; }
+  [role="radio"][aria-checked="true"] { background: gold; }
+  [role="listbox"] { border: 1px solid #999; list-style: none; padding: 0; }
+  [role="option"] { padding: 4px; cursor: pointer; }
+  [data-automation-id="validationError"] { color: red; }
+</style>
+</head>
+<body>
+<h1 data-automation-id="formTitle">Mock Student Survey</h1>
+<p>Thank you for taking part in this survey.</p>
+
+<div id="cover"><button data-automation-id="startNowButton" onclick="start()">Start now</button></div>
+
+<form id="form" class="hidden" onsubmit="return false">
+  <section data-section="1">
+    <div data-automation-id="questionItem" data-q="name" data-required="1">
+      <div data-automation-id="questionTitle"><span>1.</span> Full name <span data-automation-id="requiredStar">*</span></div>
+      <input data-automation-id="textInput" type="text" aria-label="Single line text" />
+    </div>
+    <div data-automation-id="questionItem" data-q="color">
+      <div data-automation-id="questionTitle"><span>2.</span> Favourite colour</div>
+      <div data-automation-id="choiceItem"><label><input type="radio" name="color" value="Red" /><span>Red</span></label></div>
+      <div data-automation-id="choiceItem"><label><input type="radio" name="color" value="Blue" /><span>Blue</span></label></div>
+    </div>
+    <div data-automation-id="questionItem" data-q="langs">
+      <div data-automation-id="questionTitle"><span>3.</span> Languages spoken</div>
+      <div data-automation-id="choiceItem"><label><input type="checkbox" value="English" /><span>English</span></label></div>
+      <div data-automation-id="choiceItem"><label><input type="checkbox" value="Twi" /><span>Twi</span></label></div>
+      <div data-automation-id="choiceItem"><label><input type="checkbox" value="Other" /><span>Other</span></label>
+        <input type="text" aria-label="Other answer" /></div>
+    </div>
+    <button data-automation-id="nextButton" onclick="next()">Next</button>
+  </section>
+
+  <section data-section="2" class="hidden">
+    <div data-automation-id="questionItem" data-q="dob">
+      <div data-automation-id="questionTitle"><span>4.</span> Date of birth</div>
+      <input type="text" aria-label="Date picker" placeholder="Please input date (M/d/yyyy)" />
+    </div>
+    <div data-automation-id="questionItem" data-q="rating">
+      <div data-automation-id="questionTitle"><span>5.</span> Rate the course</div>
+      <div role="radiogroup">
+        <span role="radio" aria-checked="false" aria-label="1 Star">1</span>
+        <span role="radio" aria-checked="false" aria-label="2 Star">2</span>
+        <span role="radio" aria-checked="false" aria-label="3 Star">3</span>
+        <span role="radio" aria-checked="false" aria-label="4 Star">4</span>
+        <span role="radio" aria-checked="false" aria-label="5 Star">5</span>
+      </div>
+    </div>
+    <div data-automation-id="questionItem" data-q="level">
+      <div data-automation-id="questionTitle"><span>6.</span> Level</div>
+      <div role="button" aria-haspopup="listbox" tabindex="0" onclick="toggleList()">Select your answer</div>
+      <ul role="listbox" class="hidden" id="levels">
+        <li role="option">100</li><li role="option">200</li><li role="option">300</li>
+      </ul>
+    </div>
+    <div data-automation-id="questionItem" data-q="comments">
+      <div data-automation-id="questionTitle"><span>7.</span> Comments</div>
+      <textarea data-automation-id="textInput" aria-label="Multi line text"></textarea>
+    </div>
+    <button data-automation-id="submitButton" onclick="submitForm()">Submit</button>
+  </section>
+</form>
+
+<div id="thanks" class="hidden"><div data-automation-id="thankYouMessage">Your response was submitted.</div></div>
+
+<script>
+  if (location.search.includes('api=1')) fetch("/formapi/api/t/users/u/light/runtimeForms('mock')");
+  const $ = (s, r = document) => r.querySelector(s);
+  const state = { rating: null, level: null };
+  function start() { $('#cover').classList.add('hidden'); $('#form').classList.remove('hidden'); }
+  document.querySelectorAll('[role="radio"]').forEach((el) => el.addEventListener('click', () => {
+    document.querySelectorAll('[role="radio"]').forEach((o) => o.setAttribute('aria-checked', 'false'));
+    el.setAttribute('aria-checked', 'true'); state.rating = el.textContent;
+  }));
+  function toggleList() { $('#levels').classList.toggle('hidden'); }
+  document.querySelectorAll('[role="option"]').forEach((el) => el.addEventListener('click', () => {
+    state.level = el.textContent; $('[aria-haspopup]').textContent = el.textContent; toggleList();
+  }));
+  function next() {
+    const item = $('[data-q="name"]');
+    item.querySelector('[data-automation-id="validationError"]')?.remove();
+    if (!item.querySelector('input').value.trim()) {
+      item.insertAdjacentHTML('beforeend', '<div data-automation-id="validationError">This question is required.</div>');
+      return;
+    }
+    $('[data-section="1"]').classList.add('hidden'); $('[data-section="2"]').classList.remove('hidden');
+  }
+  async function submitForm() {
+    const langs = [...document.querySelectorAll('[data-q="langs"] input[type=checkbox]:checked')].map((c) => c.value);
+    const body = {
+      name: $('[data-q="name"] input').value,
+      color: $('[data-q="color"] input:checked')?.value ?? null,
+      langs, other: langs.includes('Other') ? $('[aria-label="Other answer"]').value : null,
+      dob: $('[data-q="dob"] input').value, rating: state.rating, level: state.level,
+      comments: $('textarea').value,
+    };
+    await fetch('/submit', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    $('#form').classList.add('hidden'); $('#thanks').classList.remove('hidden');
+  }
+</script>
+</body>
+</html>
